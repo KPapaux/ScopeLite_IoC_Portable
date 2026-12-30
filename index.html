@@ -39,7 +39,7 @@ small,.small{font-size:12px}
 .rail-nav,.rail-foot{display:grid;gap:4px}
 .rail-foot{margin-top:auto}
 .nav-button{display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;min-height:38px;text-align:left;border:1px solid transparent;border-radius:8px;font-weight:550;color:var(--muted)}
-.nav-button:hover,.nav-button:focus-visible{background:var(--panel-hover);color:var(--text)}
+.nav-button:not(:disabled):is(:hover,:focus-visible){background:var(--panel-hover);color:var(--text)}
 .nav-button.current{background:#2a261f;border-color:#4b3e2a;color:#ffdb96}
 .nav-button .external{margin-left:auto;width:13px;height:13px}
 .rail-version{padding:10px;color:var(--subtle);font-size:11px}
@@ -215,7 +215,7 @@ body{background:#000}
 .nav-button{min-height:31px;padding:5px 10px;border:0;border-left:2px solid transparent;border-radius:0 6px 6px 0;font-weight:450;font-size:var(--type-body);gap:2px}
 .nav-button.current{background:#0f0b01;border-color:#e1c263;color:#fff}
 .nav-button .external{margin-left:1px}
-.nav-button:hover,.nav-button:focus-visible{background:#19191c}
+.nav-button:not(:disabled):is(:hover,:focus-visible){background:#19191c}
 .rail-version{padding:11px 12px;color:#858994}
 .scope-workspace{background-color:var(--canvas);position:relative;min-height:100vh;padding-left:var(--scope-rail);isolation:isolate}
 .scope-workspace[data-view="applications"]{
@@ -2096,7 +2096,9 @@ document.querySelector('.scope-rail-toggle').innerHTML = icon('right');
 
 const navItems = ['Setup','Agents','Teams','Tasks','SCOPE','Live View'];
 function navButton(name,external = false) {
-  return '<button class="nav-button' + (name === 'SCOPE' ? ' current' : '') + '" data-action="' + (name === 'SCOPE' ? 'applications' : 'workspace') + '" data-value="' + esc(name) + '"' + (name === 'SCOPE' ? ' aria-current="page"' : '') + '>' + esc(name) +
+  const isScope = name === 'SCOPE';
+  return '<button type="button" class="nav-button' + (isScope ? ' current' : '') + '"' +
+    (isScope ? ' data-action="applications" aria-current="page"' : ' disabled') + '>' + esc(name) +
     (external ? '<span class="external">' + icon('external') + '</span>' : '') + '</button>';
 }
 document.querySelector('.rail-nav').innerHTML = navItems.map(name => navButton(name)).join('');
@@ -2703,7 +2705,6 @@ document.addEventListener('click',event => {
       trigger.setAttribute('aria-label',state.scopeRailOpen ? 'Collapse SCOPE navigation' : 'Expand SCOPE navigation');
       layoutTopology();
       break;
-    case 'workspace': modal(value,'<p class="small muted">This workspace section is outside the Scope Lite walkthrough.</p>'); setRail(false); break;
     case 'applications': navigate('applications'); break;
     case 'app': navigate('overview'); break;
     case 'team': navigate(value); break;
